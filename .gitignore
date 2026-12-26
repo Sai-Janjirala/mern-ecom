@@ -1,0 +1,21 @@
+# Databases & caches
+backend/.mongo-data/
+.mongo-data/
+**/.cache/
+*.log
+
+# Environment files
+.env
+backend/.env
+frontend/.env
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Build & dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+dist/
+dist-ssr/
+.DS_Store

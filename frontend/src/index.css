@@ -1,44 +1,55 @@
 @import "tailwindcss";
 
-/* ===== BASE STYLES ===== */
-/* Light warm background with Inter font for a clean, airy feel */
-body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #f8f7ff;        /* very light lavender-white */
-  color: #1e1b4b;                   /* deep indigo for strong text contrast */
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  :root {
+    --bg-canvas: #ffffff;
+    --bg-subtle: #f5f5f7;
+    --bg-media: #f4f4f5;
+    --ink-primary: #111111;
+    --ink-muted: #52525b;
+    --border-hairline: #e5e7eb;
+    --accent-tech: #2563eb;
+  }
+
+  html, body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
 }
 
-/* ===== CUSTOM SCROLLBAR ===== */
-/* Thin indigo scrollbar matching the brand palette */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #f0eefc; }
-::-webkit-scrollbar-thumb { background: #a5b4fc; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+.font-serif-display {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
 
-/* ===== ANIMATIONS ===== */
+/* Subtle tech scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f5f5f7; }
+::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #111111; }
 
-/* fadeIn: smooth page entrance -  translateY gives a gentle lift effect */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* slideUp: used on cards for a staggered entrance effect */
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* pulseGlow: rings out from success icon on order confirmation */
-@keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.3); }
-  50%       { box-shadow: 0 0 0 12px rgba(99, 102, 241, 0.0); }
+@keyframes drawerIn {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
 }
 
-/* Utility animation classes used across components */
-.animate-fadeIn  { animation: fadeIn  0.45s ease-out both; }
-.animate-slideUp { animation: slideUp 0.45s ease-out both; }
-.animate-pulseGlow { animation: pulseGlow 2s ease-in-out infinite; }
+.animate-fadeIn { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-slideUp { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-drawerIn { animation: drawerIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

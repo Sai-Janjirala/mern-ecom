@@ -6,11 +6,12 @@ import {
   updateProduct,
   deleteProduct
 } from '../controllers/productController.js';
+import { requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// route to create a new product 
-router.post("/", createProduct);
+// route to create a new product
+router.post("/", requireAdmin, createProduct);
 
 // route to get all products
 router.get("/", getProducts);
@@ -19,9 +20,9 @@ router.get("/", getProducts);
 router.get("/:id", getProductById);
 
 // route to update a product
-router.put("/:id", updateProduct);
+router.put("/:id", requireAdmin, updateProduct);
 
 // route to delete a product
-router.delete("/:id", deleteProduct);
+router.delete("/:id", requireAdmin, deleteProduct);
 
 export default router;

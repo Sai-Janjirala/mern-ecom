@@ -1,136 +1,194 @@
-import axiosInstance from '../api/axiosInstance.js';
-import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router";
+import { useNavigate, Link } from 'react-router';
+import { ShoppingBag, Trash2, ArrowRight, Truck } from 'lucide-react';
+import { useStore } from '../context/StoreContext.jsx';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  STANDARD_SHIPPING_FEE,
+  formatINR,
+} from '../utils/currency.js';
 
 const Cart = () => {
-  const userId = localStorage.getItem("userId");
-  const [cartItems, setCartItems] = useState([]);
-  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const {
+    user,
+    cartItems,
+    cartSubtotal,
+    cartLoading,
+    updateCartQty,
+    removeFromCart,
+  } = useStore();
 
-  // ── Fetches the user's cart items from the API ──
-  const loadCart = async () => {
-    if (!userId) { setCartItems([]); setLoading(false); return; }
-    try {
-      const res = await axiosInstance.get(`/cart/${userId}`);
-      setCartItems(res.data.cart?.items || []);
-    } catch { setCartItems([]); }
-    finally { setLoading(false); }
+  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - cartSubtotal);
+  const shippingEstimate = cartSubtotal === 0 ? 0 : remaining === 0 ? 0 : STANDARD_SHIPPING_FEE;
+
+  const handleCheckout = () => {
+    if (!user) {
+      navigate('/login?redirect=/checkout');
+    } else {
+      navigate('/checkout');
+    }
   };
 
-  useEffect(() => { loadCart(); }, []);
-
-  // ── Removes a single item from the cart by productId ──
-  const removeItem = async (productId) => {
-    await axiosInstance.post(`/cart/remove`, { userId, productId });
-    loadCart();
-    window.dispatchEvent(new CustomEvent("cartUpdated"));
-  };
-
-  // ── Updates quantity; removes item if quantity hits 0 ──
-  const updateQty = async (productId, quantity) => {
-    if (quantity === 0) { await removeItem(productId); return; }
-    await axiosInstance.post(`/cart/update`, { userId, productId, quantity });
-    loadCart();
-    window.dispatchEvent(new CustomEvent("cartUpdated"));
-  };
-
-  // ── Loading skeleton ──
-  if (loading) {
+  if (cartLoading) {
     return (
-      <div className="max-w-4xl mx-auto px-6 py-8 space-y-4 animate-fadeIn">
-        {[1,2,3].map(i => <div key={i} className="h-24 bg-indigo-50 rounded-2xl animate-pulse" />)}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-4">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-28 rounded-xl bg-[#f5f5f7] animate-pulse" />
+        ))}
       </div>
     );
   }
 
-  const total = cartItems.reduce((sum, item) => sum + item.quantity * (item.productId?.price || 0), 0);
-
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 animate-fadeIn">
-
-      {/* ── Page heading ── */}
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121 0 2.09-.77 2.348-1.862l1.677-7.104H6.106" />
-          </svg>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 min-h-[65vh] animate-fadeIn">
+      <div className="flex items-end justify-between gap-4 mb-8 pb-5 border-b border-[#e5e7eb]">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563eb]">
+            Shopping Bag
+          </p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#111111] mt-1">
+            Your Bag ({cartItems.reduce((s, i) => s + i.quantity, 0)})
+          </h1>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-indigo-900">Your Cart</h1>
-        <span className="text-sm text-slate-400 font-medium">({cartItems.length} items)</span>
+        <Link to="/" className="text-xs font-semibold underline text-[#111111]">
+          Continue Shopping
+        </Link>
       </div>
 
-      {/* ── Empty cart state ── */}
       {cartItems.length === 0 ? (
-        <div className="text-center py-24 bg-white rounded-3xl border border-indigo-50 shadow-lg shadow-indigo-50">
-          <div className="w-20 h-20 mx-auto mb-5 bg-indigo-100 rounded-full flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121 0 2.09-.77 2.348-1.862l1.677-7.104H6.106" />
-            </svg>
-          </div>
-          <p className="text-indigo-900 text-lg font-bold">Your cart is empty</p>
-          <p className="text-slate-400 text-sm mt-1 mb-6">Looks like you haven't added anything yet</p>
-          <Link to="/" className="inline-block px-6 py-3 bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-semibold rounded-xl hover:from-indigo-600 hover:to-violet-600 transition-all shadow-md shadow-indigo-200 text-sm">
-            Browse Products
+        <div className="text-center py-20 bg-[#f5f5f7] rounded-xl border border-[#e5e7eb]">
+          <ShoppingBag className="w-8 h-8 mx-auto mb-3 text-[#52525b]" />
+          <h2 className="text-base font-bold text-[#111111]">Your bag is empty</h2>
+          <p className="text-sm text-[#52525b] mt-1">
+            Add hardware from the store to unlock free express delivery above ₹2,999.
+          </p>
+          <Link
+            to="/"
+            className="inline-block mt-6 px-6 py-3 rounded-lg bg-[#111111] text-white text-xs font-semibold"
+          >
+            Browse Tech
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
-          {/* ── Cart item cards ── */}
-          {cartItems.map((item, index) => (
-            <div
-              key={item.productId?._id || item.productId}
-              className="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-white border border-indigo-50 rounded-2xl shadow-md shadow-indigo-50 gap-4 animate-slideUp"
-              style={{ animationDelay: `${index * 0.05}s` }}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-8 space-y-3">
+            {cartItems.map((item) => {
+              const product = item.productId || {};
+              const pid = product._id || item.productId;
+              return (
+                <div
+                  key={`${pid}-${item.variant || 'default'}`}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-white rounded-xl border border-[#e5e7eb]"
+                >
+                  <div className="flex items-center gap-4 min-w-0">
+                    <Link
+                      to={`/product/${pid}`}
+                      className="w-20 h-20 rounded-lg bg-[#f5f5f7] overflow-hidden shrink-0 border border-[#e5e7eb]"
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </Link>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#2563eb]">
+                        {product.category || 'Hardware'}
+                      </span>
+                      <Link
+                        to={`/product/${pid}`}
+                        className="block text-sm sm:text-base font-bold text-[#111111] truncate hover:underline"
+                      >
+                        {product.title}
+                      </Link>
+                      {item.variant && (
+                        <p className="text-xs text-[#52525b] mt-0.5">{item.variant}</p>
+                      )}
+                      <p className="text-xs font-medium text-[#52525b] mt-1 tabular-nums">
+                        {formatINR(product.price || 0)} each
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#f4f4f5]">
+                    <div className="inline-flex items-center border border-[#d4d4d8] rounded-lg bg-white">
+                      <button
+                        onClick={() => updateCartQty(pid, item.quantity - 1, item.variant || '')}
+                        className="w-9 h-9 flex items-center justify-center font-semibold text-[#111111] hover:bg-[#f5f5f7] cursor-pointer"
+                      >
+                        −
+                      </button>
+                      <span className="w-8 text-center text-sm font-bold text-[#111111] tabular-nums">
+                        {item.quantity}
+                      </span>
+                      <button
+                        onClick={() => updateCartQty(pid, item.quantity + 1, item.variant || '')}
+                        className="w-9 h-9 flex items-center justify-center font-semibold text-[#111111] hover:bg-[#f5f5f7] cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <p className="text-sm font-bold text-[#111111] min-w-[84px] text-right tabular-nums">
+                      {formatINR(item.quantity * (product.price || 0))}
+                    </p>
+
+                    <button
+                      onClick={() => removeFromCart(pid, item.variant || '')}
+                      className="p-2 rounded-lg text-[#52525b] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                      title="Remove"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="lg:col-span-4 bg-[#f5f5f7] border border-[#e5e7eb] rounded-xl p-6 space-y-5 lg:sticky lg:top-24">
+            <h2 className="text-base font-extrabold text-[#111111]">Order Summary</h2>
+
+            <div className="p-3 rounded-lg bg-white border border-[#e5e7eb] text-xs flex items-center gap-2 text-[#111111]">
+              <Truck className="w-4 h-4 text-[#2563eb] shrink-0" />
+              {remaining === 0 ? (
+                <span>Unlocked <strong>Free Express Delivery</strong></span>
+              ) : (
+                <span>Add <strong>{formatINR(remaining)}</strong> more for free delivery</span>
+              )}
+            </div>
+
+            <div className="space-y-2.5 text-sm border-b border-[#e5e7eb] pb-4">
+              <div className="flex justify-between text-[#52525b]">
+                <span>Subtotal</span>
+                <span className="font-semibold text-[#111111] tabular-nums">{formatINR(cartSubtotal)}</span>
+              </div>
+              <div className="flex justify-between text-[#52525b]">
+                <span>Estimated Delivery</span>
+                <span className="font-semibold text-[#111111] tabular-nums">
+                  {shippingEstimate === 0 ? 'FREE' : formatINR(shippingEstimate)}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <span className="text-sm font-semibold text-[#111111]">Estimated Total</span>
+              <span className="text-2xl font-extrabold text-[#111111] tabular-nums">
+                {formatINR(cartSubtotal + shippingEstimate)}
+              </span>
+            </div>
+
+            <button
+              onClick={handleCheckout}
+              className="w-full py-3.5 rounded-lg bg-[#111111] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#27272a] transition-colors cursor-pointer"
             >
-              {/* Product image + info */}
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-indigo-50 to-violet-50 rounded-xl flex items-center justify-center flex-shrink-0 border border-indigo-100">
-                  <img src={item.productId?.image} alt={item.productId?.title} className="w-full h-full object-contain p-1" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-bold text-indigo-900">{item.productId?.title}</h2>
-                  <p className="text-xs text-slate-400 mt-0.5">${(item.productId?.price || 0).toFixed(2)} each</p>
-                </div>
-              </div>
-
-              {/* Controls: qty stepper + subtotal + remove */}
-              <div className="flex items-center gap-5">
-                {/* Quantity pill: − / count / + */}
-                <div className="flex items-center bg-indigo-50 rounded-xl overflow-hidden border border-indigo-100">
-                  <button onClick={() => updateQty(item.productId?._id || item.productId, item.quantity - 1)}
-                    className="px-3 py-2 text-indigo-500 hover:bg-indigo-100 font-bold text-lg transition-colors duration-150">−</button>
-                  <span className="px-3 py-2 text-sm font-bold text-indigo-800 min-w-[2rem] text-center">{item.quantity}</span>
-                  <button onClick={() => updateQty(item.productId?._id || item.productId, item.quantity + 1)}
-                    className="px-3 py-2 text-indigo-500 hover:bg-indigo-100 font-bold text-lg transition-colors duration-150">+</button>
-                </div>
-
-                {/* Subtotal */}
-                <p className="text-sm font-extrabold text-indigo-800 min-w-[70px] text-right">
-                  ${(item.quantity * (item.productId?.price || 0)).toFixed(2)}
-                </p>
-
-                {/* Remove button */}
-                <button onClick={() => removeItem(item.productId?._id || item.productId)}
-                  className="p-2 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all duration-150" title="Remove">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          ))}
-
-          {/* ── Order summary card ── */}
-          <div className="mt-4 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-2xl p-6 text-white shadow-xl shadow-indigo-200">
-            <div className="flex justify-between items-center mb-5">
-              <span className="text-indigo-200 font-medium">Order Total</span>
-              <span className="text-3xl font-extrabold">${total.toFixed(2)}</span>
-            </div>
-            <button onClick={() => navigate("/checkout-address")}
-              className="w-full py-3.5 bg-white text-indigo-600 font-bold rounded-xl hover:bg-indigo-50 active:scale-[0.98] transition-all duration-200 text-sm shadow-lg">
-              Proceed to Checkout →
+              <span>{user ? 'Proceed to Checkout' : 'Sign In & Checkout'}</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
+
+            <p className="text-[11px] text-[#52525b] text-center">
+              Apply code <strong>VIBE10</strong> or <strong>TECH15</strong> at checkout
+            </p>
           </div>
         </div>
       )}

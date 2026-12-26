@@ -1,142 +1,173 @@
-# MERN Ecommerce
+# SHOPVIBE — MERN Tech Ecommerce
 
-A full-stack ecommerce web application built with the MERN stack. This project includes user authentication, product browsing, search and category filtering, cart management, and basic admin product management.
+A full-stack tech ecommerce storefront built with the MERN stack. It includes JWT authentication, a product catalog with search and filters, guest cart with merge-on-login, wishlist, Indian rupee pricing, address management, promo codes, multiple shipping and payment options, order tracking, and an admin studio for products and orders.
 
-## Features
+## Highlights
 
-- User signup and login with JWT authentication
-- Browse all products on the home page
-- Search products by title
-- Filter products by category
-- View detailed product information
-- Add products to cart
-- Update cart quantity
-- Remove items from cart
-- View total cart price
-- Admin panel to add products
-- Admin panel to edit products
-- Admin panel to delete products
+- Tech-focused, fully responsive UI (mobile, tablet, desktop)
+- All prices in Indian Rupees (₹, `en-IN` formatting)
+- Smooth login-to-purchase flow:
+  - Guests can add items to bag and wishlist
+  - Guest bag merges automatically after sign in / sign up
+  - Buy Now redirects guests through sign in and straight to checkout
+  - Delivery address, shipping speed, promo code, and payment method on one checkout page
+  - Order confirmation page and order history
+- Search, category filters, sorting, in-stock filter, and related products
+- Admin Studio (admin role only): add/edit/delete products and update order status
+- Demo data seeding with 12 tech products, demo user, address, and order
+
+## Demo Account
+
+```
+Email:    demo@shopvibe.com
+Password: Demo@123
+Role:     admin
+```
+
+Promo codes: `VIBE10` (10% off), `TECH15` / `GENZ15` (15% off)
 
 ## Tech Stack
 
 ### Frontend
-- React
-- Vite
-- React Router
+- React 19 + Vite
+- React Router 7
 - Axios
-- Tailwind CSS
+- Tailwind CSS 4
+- Lucide icons
 
 ### Backend
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- JWT
-- bcryptjs
+- Node.js + Express 5
+- MongoDB + Mongoose
+- JWT + bcryptjs
+- mongodb-memory-server (automatic local persistent fallback if `MONGO_URI` is unavailable)
 
 ## Project Structure
 
 ```bash
 MERN ecommerce/
-│
 ├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── models/
+│   ├── config/          # DB connection with local persistent fallback
+│   ├── controllers/     # auth, products, cart, address, orders
+│   ├── data/            # seed data (tech products, demo account)
+│   ├── middleware/      # admin JWT guard
+│   ├── models/          # User, Product, Cart, Address, Order
 │   ├── routes/
-│   ├── .env
+│   ├── .env.example
 │   ├── package.json
 │   └── server.js
-│
 ├── frontend/
 │   ├── src/
-│   │   ├── admin/
-│   │   ├── api/
-│   │   ├── components/
-│   │   ├── pages/
+│   │   ├── admin/       # ProductList, Add/EditProduct, OrdersAdmin
+│   │   ├── api/         # axios instance with JWT interceptor
+│   │   ├── components/  # Navbar, CartDrawer, ProductCard, Footer
+│   │   ├── context/     # StoreContext (auth, guest cart, wishlist, toasts)
+│   │   ├── pages/       # Home, ProductDetails, Cart, Checkout, Orders...
+│   │   ├── utils/       # INR currency formatting + shipping constants
 │   │   ├── App.jsx
 │   │   └── main.jsx
-│   └── package.json
+│   ├── .env.example
+│   ├── package.json
+│   └── vite.config.js
+└── README.md
+```
 
-Modules Implemented
-Authentication
-User registration
-User login
-Password hashing using bcryptjs
-JWT token generation
-Product Management
-Create product
-Get all products
-Get single product
-Update product
-Delete product
-Search and category-based filtering
-Cart Management
-Add product to cart
-Fetch cart by user ID
-Update product quantity in cart
-Remove product from cart
-API Endpoints
-Auth Routes
-POST /api/auth/signup
-POST /api/auth/login
-Product Routes
-GET /api/products
-GET /api/products/:id
-POST /api/products
-PUT /api/products/:id
-DELETE /api/products/:id
-Cart Routes
-POST /api/cart/add
-GET /api/cart/:userId
-POST /api/cart/update
-POST /api/cart/remove
-Installation and Setup
-1. Clone the repository
-git clone <your-repository-url>
-cd "MERN ecommerce"
-2. Setup backend
+## API Endpoints
+
+### Auth
+- `POST /api/auth/signup`
+- `POST /api/auth/login`
+- `POST /api/auth/google`
+- `GET  /api/auth/me`
+
+### Products
+- `GET    /api/products` (search, category, sort, inStock, featured)
+- `GET    /api/products/:id`
+- `POST   /api/products` (admin)
+- `PUT    /api/products/:id` (admin)
+- `DELETE /api/products/:id` (admin)
+
+### Cart
+- `POST /api/cart/add`
+- `POST /api/cart/merge`
+- `GET  /api/cart/:userId`
+- `POST /api/cart/update`
+- `POST /api/cart/remove`
+
+### Address
+- `POST   /api/address/add`
+- `GET    /api/address/:userId`
+- `PUT    /api/address/:id`
+- `DELETE /api/address/:id`
+
+### Orders
+- `POST  /api/order/place`
+- `GET   /api/order/user/:userId`
+- `GET   /api/order/:id`
+- `GET   /api/order` (admin)
+- `PATCH /api/order/:id/status` (admin)
+
+## Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Sai-Janjirala/mern-ecom.git
+cd mern-ecom
+```
+
+### 2. Setup backend
+
+```bash
 cd backend
 npm install
-Create a .env file inside the backend folder and add:
+```
 
+Create `backend/.env` (optional if you want to use the built-in local MongoDB fallback):
+
+```bash
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_key
-Start the backend server:
+```
 
+Start the backend:
+
+```bash
 npm start
-Backend runs on:
+```
 
-http://localhost:5001
-3. Setup frontend
+Backend runs on `http://localhost:5001`. If `MONGO_URI` is not set or unreachable, a local persistent MongoDB instance is started automatically inside `backend/.mongo-data`.
+
+### 3. Setup frontend
+
 Open a new terminal:
 
+```bash
 cd frontend
 npm install
 npm run dev
-Frontend runs on:
+```
 
-http://localhost:5173
-How It Works
-Users can sign up and log in to access ecommerce features
-Products are fetched from MongoDB and displayed on the home page
-Users can search and filter products by category
-Clicking a product opens the product details page
-Logged-in users can add products to the cart
-Cart data is stored in MongoDB and linked to the user
-Admin pages allow product creation, editing, and deletion
-Environment Variables
-The backend requires the following environment variables:
+Frontend runs on `http://localhost:5173`.
 
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-Future Improvements
-Role-based admin authentication
-Checkout and payment integration
-Order management
-Product image upload
-Wishlist functionality
-Better error handling and notifications
-Responsive UI enhancements
-Author
-Developed as a MERN stack ecommerce project using React, Express, MongoDB, and Node.js.
+For production builds, set `VITE_API_URL` to your deployed backend URL (e.g. `https://your-api.example.com/api`) and run `npm run build`.
+
+## How It Works
+
+1. Browse products on the home page, search, filter by category, and sort.
+2. Open a product to choose configuration and quantity, then Add to Bag or Buy Now.
+3. Guests can browse and build a bag; it merges into their account on sign in/sign up.
+4. Sign in (or use the demo account) and proceed to checkout.
+5. Select or add a delivery address, choose shipping speed and payment method, apply a promo code, and place the order.
+6. View the order confirmation and order history; stock is updated automatically.
+7. Admins can manage inventory and fulfillment in the Admin Studio.
+
+## Environment Variables
+
+Backend:
+- `MONGO_URI` — MongoDB connection string (optional thanks to local fallback)
+- `JWT_SECRET` — secret used to sign JWT tokens
+- `GOOGLE_CLIENT_ID` — optional, for Google Sign-In token audience verification
+
+Frontend:
+- `VITE_API_URL` — backend API base URL (defaults to `/api` proxy)
+- `VITE_GOOGLE_CLIENT_ID` — optional, enables Google Sign-In button

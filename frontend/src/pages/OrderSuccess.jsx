@@ -1,36 +1,103 @@
-import { useParams } from "react-router"
+import { useEffect, useState } from 'react';
+import { useParams, Link } from 'react-router';
+import { Check, Package, ArrowRight } from 'lucide-react';
+import axiosInstance from '../api/axiosInstance.js';
+import { formatINR } from '../utils/currency.js';
 
 const OrderSuccess = () => {
-  const {id} = useParams();
-  const goHome = () => { window.location.href = '/'; }
+  const { id } = useParams();
+  const [order, setOrder] = useState(null);
+
+  useEffect(() => {
+    axiosInstance
+      .get(`/order/${id}`)
+      .then((res) => setOrder(res.data?.order || null))
+      .catch(() => setOrder(null));
+  }, [id]);
 
   return (
-    /* ── Centered success card on lavender-white bg ── */
-    <div className="max-w-md mx-auto px-4 py-20 text-center animate-fadeIn">
-      <div className="bg-white rounded-3xl border border-indigo-50 shadow-2xl shadow-indigo-100/50 p-10">
-        {/* Animated checkmark circle */}
-        <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center shadow-lg shadow-emerald-200 animate-pulseGlow">
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-          </svg>
+    <div className="max-w-2xl mx-auto px-4 py-14 animate-fadeIn">
+      <div className="bg-white rounded-xl border border-[#e5e7eb] p-7 sm:p-10 text-center shadow-sm">
+        <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-[#111111] text-white flex items-center justify-center">
+          <Check className="w-7 h-7 stroke-[2.5]" />
         </div>
 
-        <h1 className="text-2xl font-extrabold text-indigo-900 mb-2">Order Placed!</h1>
-        <p className="text-slate-400 text-sm">Thank you for shopping with ShopVibe 🎉</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2563eb]">
+          Order Confirmed
+        </p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#111111] mt-2">
+          Thank you for your order
+        </h1>
+        <p className="text-sm text-[#52525b] mt-1">
+          Your hardware is being packed and tested for dispatch.
+        </p>
 
-        {/* Order ID pill */}
-        <div className="mt-6 bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-3 text-left">
-          <p className="text-xs text-indigo-400 font-semibold uppercase tracking-wider mb-1">Order ID</p>
-          <p className="font-mono text-sm text-indigo-700 font-bold break-all">{id}</p>
+        <div className="mt-6 p-4 rounded-xl bg-[#f5f5f7] border border-[#e5e7eb] text-left space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e5e7eb]">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#52525b]">
+                Order ID
+              </p>
+              <p className="font-mono text-xs sm:text-sm font-bold text-[#111111] break-all">
+                {id}
+              </p>
+            </div>
+            {order && (
+              <div className="text-right">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#52525b]">
+                  Total ({order.paymentMethod})
+                </p>
+                <p className="text-lg font-extrabold text-[#111111] tabular-nums">
+                  {formatINR(order.totalAmount)}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {order?.items?.length > 0 && (
+            <div className="space-y-2">
+              {order.items.map((item, idx) => (
+                <div key={idx} className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#111111]">
+                    {item.quantity}× {item.title || item.productId?.title}
+                    {item.variant ? ` (${item.variant})` : ''}
+                  </span>
+                  <span className="font-bold text-[#111111] tabular-nums">
+                    {formatINR((item.price || item.productId?.price || 0) * item.quantity)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {order?.address && (
+            <p className="text-xs text-[#52525b] pt-2 border-t border-[#e5e7eb]">
+              Delivering to <strong className="text-[#111111]">{order.address.fullName}</strong> —{' '}
+              {order.address.addressLine}, {order.address.city}, {order.address.state}{' '}
+              {order.address.pincode}
+            </p>
+          )}
         </div>
 
-        <button onClick={goHome}
-          className="mt-6 w-full py-3.5 bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-bold rounded-xl hover:from-indigo-600 hover:to-violet-600 active:scale-[0.98] transition-all duration-200 shadow-lg shadow-indigo-200 text-sm">
-          Continue Shopping
-        </button>
+        <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Link
+            to="/orders"
+            className="py-3 px-5 rounded-lg border border-[#d4d4d8] text-[#111111] font-semibold text-sm flex items-center justify-center gap-2 hover:border-[#111111] transition-colors"
+          >
+            <Package className="w-4 h-4" />
+            View My Orders
+          </Link>
+          <Link
+            to="/"
+            className="py-3 px-5 rounded-lg bg-[#111111] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#27272a] transition-colors"
+          >
+            <span>Continue Shopping</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default OrderSuccess
+export default OrderSuccess;
