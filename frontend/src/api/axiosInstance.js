@@ -1,7 +1,18 @@
 import axios from 'axios';
 
+const resolveBaseURL = () => {
+  const envUrl = import.meta.env.VITE_API_URL?.trim();
+  if (envUrl) {
+    const clean = envUrl.replace(/\/+$/, '');
+    return clean.endsWith('/api') ? clean : `${clean}/api`;
+  }
+  return import.meta.env.PROD
+    ? 'https://mern-ecom-4.onrender.com/api'
+    : '/api';
+};
+
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: resolveBaseURL(),
   withCredentials: true,
 });
 
