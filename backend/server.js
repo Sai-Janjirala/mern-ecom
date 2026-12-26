@@ -29,6 +29,7 @@ app.use(
         !origin ||
         allowedOrigins.includes(origin) ||
         /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin) ||
+        /\.netlify\.app$/.test(origin) ||
         /\.vercel\.app$/.test(origin)
       ) {
         return callback(null, true);

@@ -4,6 +4,10 @@ backend/.mongo-data/
 **/.cache/
 *.log
 
+# Netlify local link state
+.netlify/
+frontend/.netlify/
+
 # Environment files
 .env
 backend/.env
