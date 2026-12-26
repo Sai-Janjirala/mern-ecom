@@ -14,7 +14,7 @@ dotenv.config({ path: fileURLToPath(new URL('./.env', import.meta.url)) });
 const app = express();
 
 app.use(cors({
-  origin: 'https://shopvibe-ecom.netlify.app/',
+  origin: ['https://shopvibe-ecom.netlify.app', /\.vercel\.app$/],
   credentials: true,
 }));
 app.use(express.json());
@@ -32,8 +32,9 @@ app.get('/', (req, res) => {
 const startServer = async () => {
   await connectDB();
 
-  app.listen(5001, () => {
-    console.log('Server is running on port 5001');
+  const PORT = process.env.PORT || 5001;
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
   });
 };
 
