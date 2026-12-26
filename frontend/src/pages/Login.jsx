@@ -7,8 +7,7 @@ import { useStore } from '../context/StoreContext.jsx';
 const Login = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const rawRedirect = searchParams.get('redirect') || '/';
-  const redirect = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
+  const redirect = searchParams.get('redirect') || '/';
   const { loginSuccess, showToast } = useStore();
 
   const [form, setForm] = useState({ email: '', password: '' });
@@ -95,48 +94,49 @@ const Login = () => {
 
   return (
     <div className="min-h-[82vh] grid grid-cols-1 lg:grid-cols-12 animate-fadeIn">
-      {/* Left Tech Panel */}
-      <div className="hidden lg:flex lg:col-span-6 relative bg-[#111111] p-14 flex-col justify-between overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#2563eb]/25 blur-3xl" />
-        <div className="absolute bottom-0 left-10 w-56 h-56 rounded-full bg-[#2563eb]/10 blur-3xl" />
-        <span className="relative text-[11px] font-bold uppercase tracking-[0.16em] text-[#94a3b8]">
-          Member Account
+      {/* Left High-Contrast Black Panel */}
+      <div className="hidden lg:flex lg:col-span-6 bg-[#09090b] text-white bg-tech-grid p-14 flex-col justify-between">
+        <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+          Member Access
         </span>
 
-        <div className="relative space-y-4 max-w-md">
-          <h1 className="text-4xl font-extrabold tracking-tight text-white leading-tight">
+        <div className="space-y-4 max-w-md">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
             Sign in to manage your{' '}
-            <span className="text-[#60a5fa]">orders</span> and saved bag.
+            <span className="font-serif-display italic font-normal text-zinc-300">
+              hardware
+            </span>{' '}
+            & orders.
           </h1>
-          <p className="text-sm text-neutral-400 leading-relaxed">
-            Access saved delivery addresses, view live shipping updates, and check out in seconds.
+          <p className="text-sm text-zinc-400 leading-relaxed">
+            Sync your bag across devices, access saved Indian delivery addresses, and track dispatch in real time.
           </p>
         </div>
 
-        <p className="relative text-xs text-neutral-500">
-          SHOPVIBE · Express Shipping & 14-Day Returns
+        <p className="text-xs text-zinc-500">
+          SHOPVIBE TECH · GST Billing & Express Shipping
         </p>
       </div>
 
-      {/* Right Sign-In Form */}
+      {/* Right Crisp White Sign-In Form */}
       <div className="lg:col-span-6 flex items-center justify-center px-4 sm:px-8 py-12 bg-white">
         <div className="w-full max-w-md">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111]">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#09090b]">
             Sign In
           </h2>
-          <p className="text-sm text-[#52525b] mt-1 mb-6">
+          <p className="text-sm text-zinc-500 mt-1 mb-6">
             Enter your email and password to continue
           </p>
 
           {error && (
-            <div className="mb-5 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+            <div className="mb-5 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52525b] mb-1.5">
+              <label className="block text-xs font-bold text-[#09090b] mb-1.5">
                 Email
               </label>
               <input
@@ -145,13 +145,13 @@ const Login = () => {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="you@example.com"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#d4d4d8] text-sm text-[#111111] placeholder-[#71717a] focus:outline-none focus:border-[#111111]"
+                className="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 text-sm text-[#09090b] focus:bg-white focus:outline-none focus:border-[#09090b]"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52525b] mb-1.5">
+              <label className="block text-xs font-bold text-[#09090b] mb-1.5">
                 Password
               </label>
               <div className="relative">
@@ -161,13 +161,13 @@ const Login = () => {
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-white border border-[#d4d4d8] text-sm text-[#111111] placeholder-[#71717a] focus:outline-none focus:border-[#111111]"
+                  className="w-full px-4 py-3 pr-10 rounded-xl bg-zinc-50 border border-zinc-200 text-sm text-[#09090b] focus:bg-white focus:outline-none focus:border-[#09090b]"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525b] hover:text-[#111111]"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-[#09090b]"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -178,7 +178,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-lg bg-[#111111] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#27272a] disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full py-3.5 rounded-full bg-[#09090b] text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 disabled:opacity-50 transition-colors cursor-pointer"
             >
               <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -188,32 +188,32 @@ const Login = () => {
           {googleClientId && (
             <div className="mt-5">
               <div className="relative flex py-2 items-center">
-                <div className="flex-grow border-t border-[#e5e7eb]" />
-                <span className="shrink mx-3 text-[11px] font-semibold uppercase text-[#71717a]">
+                <div className="flex-grow border-t border-zinc-200" />
+                <span className="shrink mx-3 text-[11px] font-semibold uppercase text-zinc-500">
                   or
                 </span>
-                <div className="flex-grow border-t border-[#e5e7eb]" />
+                <div className="flex-grow border-t border-zinc-200" />
               </div>
               <div ref={googleBtnRef} className="mt-2 flex justify-center" />
             </div>
           )}
 
-          <div className="mt-5 pt-5 border-t border-[#e5e7eb]">
+          <div className="mt-5 pt-5 border-t border-zinc-200">
             <button
               type="button"
               onClick={handleDemoLogin}
               disabled={submitting}
-              className="w-full py-2.5 rounded-lg bg-[#f5f5f7] border border-[#e5e7eb] hover:border-[#111111] text-[#111111] font-semibold text-xs transition-colors cursor-pointer"
+              className="w-full py-3 rounded-full bg-zinc-100 border border-zinc-200 hover:border-[#09090b] text-[#09090b] font-bold text-xs transition-colors cursor-pointer"
             >
-              Continue with Demo Account (demo@shopvibe.com)
+              1-Click Demo Account (demo@shopvibe.com)
             </button>
           </div>
 
-          <p className="mt-6 text-center text-xs text-[#52525b]">
+          <p className="mt-6 text-center text-xs text-zinc-500">
             Don&apos;t have an account?{' '}
             <Link
               to={`/signup${redirect !== '/' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
-              className="font-bold text-[#111111] underline underline-offset-2"
+              className="font-bold text-[#09090b] underline underline-offset-2"
             >
               Create one
             </Link>

@@ -3,12 +3,11 @@
 @layer base {
   :root {
     --bg-canvas: #ffffff;
-    --bg-subtle: #f5f5f7;
-    --bg-media: #f4f4f5;
-    --ink-primary: #111111;
+    --bg-obsidian: #09090b;
+    --bg-surface: #f4f4f5;
+    --ink-primary: #09090b;
     --ink-muted: #52525b;
-    --border-hairline: #e5e7eb;
-    --accent-tech: #2563eb;
+    --border-hairline: #e4e4e7;
   }
 
   html, body {
@@ -23,22 +22,30 @@
 }
 
 .font-serif-display {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Instrument Serif', Georgia, serif;
 }
 
-/* Subtle tech scrollbar */
+/* Subtle architectural grid background for dark sections */
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Clean monochrome scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f5f5f7; }
-::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #111111; }
+::-webkit-scrollbar-track { background: #f4f4f5; }
+::-webkit-scrollbar-thumb { background: #a1a1aa; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #09090b; }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(14px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -48,7 +55,7 @@
 }
 
 .animate-fadeIn { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.animate-slideUp { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-slideUp { animation: slideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .animate-drawerIn { animation: drawerIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }

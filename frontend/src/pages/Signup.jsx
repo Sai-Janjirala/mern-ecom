@@ -7,8 +7,7 @@ import { useStore } from '../context/StoreContext.jsx';
 export default function Signup() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const rawRedirect = searchParams.get('redirect') || '/';
-  const redirect = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/';
+  const redirect = searchParams.get('redirect') || '/';
   const { loginSuccess, showToast } = useStore();
 
   const [form, setForm] = useState({ name: '', email: '', password: '' });
@@ -38,25 +37,25 @@ export default function Signup() {
 
   return (
     <div className="min-h-[82vh] grid grid-cols-1 lg:grid-cols-12 animate-fadeIn">
-      {/* Left Form */}
+      {/* Left Crisp White Form */}
       <div className="lg:col-span-6 flex items-center justify-center px-4 sm:px-8 py-12 bg-white order-2 lg:order-1">
         <div className="w-full max-w-md">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111]">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#09090b]">
             Create Account
           </h2>
-          <p className="text-sm text-[#52525b] mt-1 mb-6">
+          <p className="text-sm text-zinc-500 mt-1 mb-6">
             Register for faster checkout and order tracking
           </p>
 
           {error && (
-            <div className="mb-5 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+            <div className="mb-5 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52525b] mb-1.5">
+              <label className="block text-xs font-bold text-[#09090b] mb-1.5">
                 Full Name
               </label>
               <input
@@ -64,13 +63,13 @@ export default function Signup() {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Ananya Sharma"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#d4d4d8] text-sm text-[#111111] placeholder-[#71717a] focus:outline-none focus:border-[#111111]"
+                className="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 text-sm text-[#09090b] focus:bg-white focus:outline-none focus:border-[#09090b]"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52525b] mb-1.5">
+              <label className="block text-xs font-bold text-[#09090b] mb-1.5">
                 Email
               </label>
               <input
@@ -79,13 +78,13 @@ export default function Signup() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="you@example.com"
-                className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#d4d4d8] text-sm text-[#111111] placeholder-[#71717a] focus:outline-none focus:border-[#111111]"
+                className="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 text-sm text-[#09090b] focus:bg-white focus:outline-none focus:border-[#09090b]"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#52525b] mb-1.5">
+              <label className="block text-xs font-bold text-[#09090b] mb-1.5">
                 Password (min 6 characters)
               </label>
               <div className="relative">
@@ -95,14 +94,13 @@ export default function Signup() {
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-white border border-[#d4d4d8] text-sm text-[#111111] placeholder-[#71717a] focus:outline-none focus:border-[#111111]"
+                  className="w-full px-4 py-3 pr-10 rounded-xl bg-zinc-50 border border-zinc-200 text-sm text-[#09090b] focus:bg-white focus:outline-none focus:border-[#09090b]"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525b] hover:text-[#111111]"
-                  aria-label="Toggle password visibility"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-[#09090b]"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -112,18 +110,18 @@ export default function Signup() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-lg bg-[#111111] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#27272a] disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full py-3.5 rounded-full bg-[#09090b] text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 disabled:opacity-50 transition-colors cursor-pointer"
             >
               <span>{submitting ? 'Creating account...' : 'Create Account'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-[#52525b]">
+          <p className="mt-6 text-center text-xs text-zinc-500">
             Already have an account?{' '}
             <Link
               to={`/login${redirect !== '/' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
-              className="font-bold text-[#111111] underline underline-offset-2"
+              className="font-bold text-[#09090b] underline underline-offset-2"
             >
               Sign in
             </Link>
@@ -131,28 +129,29 @@ export default function Signup() {
         </div>
       </div>
 
-      {/* Right Tech Panel */}
-      <div className="hidden lg:flex lg:col-span-6 relative bg-[#111111] p-14 flex-col justify-between overflow-hidden order-1 lg:order-2">
-        <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#2563eb]/25 blur-3xl" />
-        <div className="absolute bottom-0 right-10 w-56 h-56 rounded-full bg-[#2563eb]/10 blur-3xl" />
-        <span className="relative text-[11px] font-bold uppercase tracking-[0.16em] text-[#94a3b8]">
+      {/* Right High-Contrast Black Panel */}
+      <div className="hidden lg:flex lg:col-span-6 bg-[#09090b] text-white bg-tech-grid p-14 flex-col justify-between order-1 lg:order-2">
+        <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400">
           Create Account
         </span>
 
-        <div className="relative space-y-4 max-w-md">
-          <h1 className="text-4xl font-extrabold tracking-tight text-white leading-tight">
+        <div className="space-y-4 max-w-md">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
             One account for{' '}
-            <span className="text-[#60a5fa]">effortless</span> shopping.
+            <span className="font-serif-display italic font-normal text-zinc-300">
+              effortless
+            </span>{' '}
+            shopping.
           </h1>
-          <ul className="space-y-2 text-sm text-neutral-400">
+          <ul className="space-y-2 text-sm text-zinc-400">
             <li>· Sync bag and saved wishlist across devices</li>
-            <li>· Save multiple delivery addresses</li>
+            <li>· Save multiple Indian delivery addresses</li>
             <li>· Track order status from dispatch to doorstep</li>
           </ul>
         </div>
 
-        <p className="relative text-xs text-neutral-500">
-          SHOPVIBE · Member Benefits
+        <p className="text-xs text-zinc-500">
+          SHOPVIBE TECH · Member Benefits
         </p>
       </div>
     </div>
